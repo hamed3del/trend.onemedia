@@ -167,13 +167,6 @@
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-sky-600">
 
-<!-- ===== Preloader ===== -->
-<div id="preloader" role="status" aria-label="جارٍ التحميل">
-  <div class="loader-ring"><b>f</b></div>
-  <div class="loader-logo logo-shine" dir="ltr">Trend One Media</div>
-  <div class="loader-bar"><i id="loaderFill"></i></div>
-  <div class="loader-pct"><span id="loaderPct">0</span>%</div>
-</div>
 
 <!-- ===== Animated background ===== -->
 <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
@@ -603,40 +596,16 @@
   "use strict";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Preloader ---------- */
-  var pre = document.getElementById('preloader');
-  var fill = document.getElementById('loaderFill');
-  var pctEl = document.getElementById('loaderPct');
-  var pct = 0, pageLoaded = false;
-  window.addEventListener('load', function(){ pageLoaded = true; });
-  var tick = setInterval(function(){
-    var target = pageLoaded ? 100 : 88;
-    if (pct < target){
-      pct = Math.min(target, pct + Math.max(1, Math.round((target - pct) * 0.12)));
-      fill.style.width = pct + '%';
-      pctEl.textContent = pct;
-    }
-    if (pct >= 100){
-      clearInterval(tick);
-      setTimeout(finishLoad, 180);
-    }
-  }, 60);
-  // Safety: never trap the visitor behind the preloader
-  setTimeout(function(){ if (pct < 100){ pct = 100; fill.style.width = '100%'; pctEl.textContent = '100'; clearInterval(tick); finishLoad(); } }, 4500);
+  /* ---------- Startup (preloader removed at Hamed's request) ---------- */
   var loadDone = false;
   function finishLoad(){
     if (loadDone) return; loadDone = true;
     document.body.classList.add('loaded');
     onCountersReady();
-    if (window.gsap && !reduceMotion){
-      window.gsap.to(pre, {yPercent: -100, duration: 0.9, ease: 'power4.inOut', delay: 0.15,
-        onComplete: function(){ pre.classList.add('gone'); }});
-    } else {
-      pre.classList.add('done');
-      setTimeout(function(){ pre.classList.add('gone'); }, 950);
-    }
     startTypewriter();
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', finishLoad);
+  else finishLoad();
 
   /* ---------- Typewriter ---------- */
   var textToType = "لو عايز توصل لهدف معين احنا بنقدملك ده من خلال الصفحات الاكثر تفاعلاً";
